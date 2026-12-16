@@ -9,6 +9,14 @@ for the people who use the servers: what was added, what changed, what was fixed
 
 ## [Unreleased]
 
+### Added
+- v2: three read tools that answer a whole question instead of wrapping one API route.
+  `what_to_fix_first` ranks the open vulnerabilities and says how to fix each one, `check_cve` says
+  whether and where a CVE is open and which patches fix it, and `explain_machine` sums up one
+  machine. They use only routes in the published API reference and keep patches that fix the CVE
+  apart from other patches for the same software.
+- v2: the `tasks` toolset (`VICARIUS_V2_TOOLSETS=tasks`) offers only these three tools.
+
 ## [1.8.0] - 2026-10-28
 
 v2 now covers the published API reference at https://documentation.vicarius.cloud/ (the
