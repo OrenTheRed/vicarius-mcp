@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows
 The release page on GitHub shows the section of this file for that version, so write each entry
 for the people who use the servers: what was added, what changed, what was fixed.
 
-## [Unreleased]
+## [1.9.0] - 2026-12-16
 
 ### Added
 - v2: three read tools that answer a whole question instead of wrapping one API route.
