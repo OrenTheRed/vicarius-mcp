@@ -21,6 +21,7 @@ from . import (  # noqa: F401
     tools_resources,
     tools_insights,
     tools_jev,
+    tools_tasks,
 )
 
 # Applied at import so they hold however the server is launched. The toolset filter must come first:

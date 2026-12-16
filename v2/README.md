@@ -1,7 +1,7 @@
 # vicarius-v2-mcp (v2): vRx v2 Customer API
 
 MCP server for the **Vicarius vRx v2 Customer API** (`https://vicarius.cloud/api`). It gives an AI
-agent **148 tools** (87 read-only, 27 write, 34 destructive) covering sites, assets, software,
+agent **151 tools** (90 read-only, 27 write, 34 destructive) covering sites, assets, software,
 vulnerability findings, scan/patch/script policies, CIS compliance, reports, credentials, users
 and API keys. One running server can manage **any number of tenants**.
 
@@ -52,7 +52,7 @@ In practice you just say *"show critical findings for globex"* and the agent pas
 | `VICARIUS_V2_TENANTS_FILE` | see table above | Path to the tenants file. |
 | `VICARIUS_V2_TENANTS` | | Tenants as an inline JSON string, same shape as the file. Only used when the tenants file does not exist. |
 | `VICARIUS_V2_DEFAULT_TENANT` | | Tenant used when a tool call omits `tenant`. |
-| `VICARIUS_READ_ONLY` | `false` | Set to `true` to expose only the 87 read-only tools. |
+| `VICARIUS_READ_ONLY` | `false` | Set to `true` to expose only the 90 read-only tools. |
 | `VICARIUS_V2_TOOLSETS` | all tools | Offer fewer tools: `core`, group names, or a mix. See [Smaller tool list](#smaller-tool-list). |
 | `VICARIUS_V2_ALLOW_CUSTOM_HOSTS` | `false` | Allow `add_configured_tenant` to save a host outside `vicarius.cloud`. Hosts you put in the tenants file yourself are always allowed. |
 | `VICARIUS_V2_JEV` | `false` | Set to `true` to add the optional `assess_finding_urgency` tool. Needs `TYPESAFE_API_KEY` too. See [Optional: Jev urgency assessment](#optional-jev-urgency-assessment). |
@@ -100,14 +100,14 @@ These tools work today but call routes that are not in the published API referen
 ### Smaller tool list
 
 The full tool list is sent to the model with every conversation: about 20,000 to 26,000 tokens for
-148 tools. A model with a small context window cannot hold that, and picks tools less reliably from
+151 tools. A model with a small context window cannot hold that, and picks tools less reliably from
 a long list. `VICARIUS_V2_TOOLSETS` offers fewer tools:
 
 | Value | Tools |
 |---|---|
 | not set, or `all` | Every tool. |
 | `core` | 16 read tools for the usual questions: tenants, sites, findings (search, detail, grouped, severity, trends), asset search and detail, asset groups, distributions, risk history and patches. About 3,000 tokens. It includes `assess_finding_urgency` when Jev is on. |
-| a group name | One group of tools: `tenants`, `sites`, `assets`, `findings`, `scanning`, `patches`, `compliance`, `reports`, `scripts`, `resources`, `insights` or `jev`. Each group is one `tools_*.py` file. |
+| a group name | One group of tools: `tenants`, `sites`, `assets`, `findings`, `scanning`, `patches`, `compliance`, `reports`, `scripts`, `resources`, `insights`, `tasks` or `jev`. Each group is one `tools_*.py` file. |
 | a mix | A comma or space separated list, for example `core,compliance` or `findings sites`. |
 
 An unknown name stops the server with a message that lists the valid ones. `VICARIUS_READ_ONLY=true`
@@ -222,6 +222,24 @@ dict (request body). Both match the Vicarius API's own parameter names, so anyth
 supports, the tool supports. Results paginate with `size` and `searchAfter`.
 
 ## Tools
+
+### Whole questions (start here)
+
+These tools make several API calls themselves and return one short answer. They only read, and they
+use only routes in the published API reference. `VICARIUS_V2_TOOLSETS=tasks` offers just these three.
+
+| Tool | Access | Description |
+|---|---|---|
+| `what_to_fix_first` | read | The open vulnerabilities with the highest risk score, one row per CVE: why, which machines, and how to fix it. |
+| `check_cve` | read | Are we affected by this CVE? The machines that have it open, the findings per state, and the patches that fix it. |
+| `explain_machine` | read | One machine by name or id: risk score, active findings per risk band, worst findings, and waiting patches. |
+
+vRx marks a patch as a match for the CVE or only for the same software. The tools keep the two apart:
+`patches_confirmed_for_this_cve` fixes the CVE, `patches_same_software_unconfirmed` may not. "Open"
+means the states `NEW`, `ACTIVE` and `RESURFACED`. If one of the API calls fails, the answer still
+comes, and `problems` says what is missing.
+
+### One tool per API route
 
 **read**: only reads data. **write**: creates or changes data. **destructive**: deletes,
 revokes or overwrites existing data. Every write and destructive tool is hidden when

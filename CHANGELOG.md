@@ -7,7 +7,15 @@ All notable changes to this project are documented here. The format follows
 The release page on GitHub shows the section of this file for that version, so write each entry
 for the people who use the servers: what was added, what changed, what was fixed.
 
-## [Unreleased]
+## [1.9.0] - 2026-12-16
+
+### Added
+- v2: three read tools that answer a whole question instead of wrapping one API route.
+  `what_to_fix_first` ranks the open vulnerabilities and says how to fix each one, `check_cve` says
+  whether and where a CVE is open and which patches fix it, and `explain_machine` sums up one
+  machine. They use only routes in the published API reference and keep patches that fix the CVE
+  apart from other patches for the same software.
+- v2: the `tasks` toolset (`VICARIUS_V2_TOOLSETS=tasks`) offers only these three tools.
 
 ## [1.8.0] - 2026-10-28
 
